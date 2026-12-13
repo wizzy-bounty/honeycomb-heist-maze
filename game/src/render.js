@@ -170,7 +170,18 @@ function drawItems(ctx, s, t) {
   }
 }
 
+// Soft ground shadow so flying actors read as hovering above the hex floor.
+function softShadow(ctx, x, y, rx) {
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(x, y + 17, rx, rx * 0.3, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(96,64,12,.20)'; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x, y + 17, rx * 0.6, rx * 0.18, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(96,64,12,.16)'; ctx.fill();
+  ctx.restore();
+}
+
 function drawBee(ctx, x, y, face, t, ghost) {
+  softShadow(ctx, x, y, 17);
   ctx.save(); ctx.translate(x, y + Math.sin(t / 150) * 2); ctx.scale(face, 1);
   if (ghost) ctx.globalAlpha = 0.45 + 0.3 * Math.sin(t / 60);
   const flap = Math.sin(t / 28) * 0.55;
@@ -197,6 +208,7 @@ function drawBee(ctx, x, y, face, t, ghost) {
 }
 
 function drawWasp(ctx, x, y, face, t, alert) {
+  softShadow(ctx, x, y, 19);
   ctx.save(); ctx.translate(x, y + Math.sin(t / 120 + x) * 2.4); ctx.scale(face, 1);
   const flap = Math.sin(t / 22) * 0.6;
   ctx.fillStyle = 'rgba(255,220,200,.85)';
@@ -256,6 +268,19 @@ export function drawScene(ctx, s, t) {
   if (s.flash > 0) {
     ctx.fillStyle = 'rgba(193,18,31,' + (0.22 * s.flash) + ')';
     ctx.fillRect(0, 0, width, height);
+  }
+  if (s.paused) {
+    ctx.fillStyle = 'rgba(43,33,24,.45)';
+    ctx.fillRect(0, 0, width, height);
+    const pw = 280, ph = 118, px = (width - pw) / 2, py = (height - ph) / 2;
+    ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 18);
+    ctx.fillStyle = 'rgba(255,248,230,.96)'; ctx.fill();
+    ctx.strokeStyle = '#b26a00'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#7a4a00';
+    ctx.fillRect(width / 2 - 52, py + 24, 11, 34);
+    ctx.fillRect(width / 2 - 32, py + 24, 11, 34);
+    label(ctx, 'PAUSED', width / 2 + 34, py + 42, '#7a4a00', 34);
+    label(ctx, 'Press P or tap pause to resume', width / 2, py + 86, '#8a5600', 14);
   }
 }
 
